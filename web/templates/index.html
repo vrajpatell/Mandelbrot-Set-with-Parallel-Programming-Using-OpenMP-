@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mandelbrot + OpenMP Lab</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="container">
+        <h1>Mandelbrot Set with OpenMP</h1>
+        <p>
+          Learn how a beautiful fractal becomes a practical lesson in CPU-bound parallel programming.
+          Generate images, compare serial vs parallel runs, and observe speedup in real time.
+        </p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="cards three-up">
+        <article class="card">
+          <h2>What is the Mandelbrot Set?</h2>
+          <p>
+            Each pixel maps to a complex number <code>c</code>. We repeatedly apply
+            <code>z = z² + c</code>. If it escapes beyond radius 2, we color it by escape time.
+          </p>
+        </article>
+        <article class="card">
+          <h2>Why parallelize?</h2>
+          <p>
+            Every pixel can be computed independently, making this a textbook data-parallel workload
+            for <code>#pragma omp parallel for</code>.
+          </p>
+        </article>
+        <article class="card">
+          <h2>How OpenMP helps</h2>
+          <p>
+            OpenMP splits loop iterations across threads and supports scheduling policies
+            (<em>static</em>, <em>dynamic</em>, <em>guided</em>) to balance work.
+          </p>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Try it</h2>
+        <form id="generate-form" class="grid-form">
+          <label>Width <input type="number" name="width" value="1200" min="100" max="4096" /></label>
+          <label>Height <input type="number" name="height" value="800" min="100" max="4096" /></label>
+          <label>Max Iterations <input type="number" name="max_iterations" value="1000" min="50" max="5000" /></label>
+
+          <label>
+            Mode
+            <select name="mode" id="mode-select">
+              <option value="parallel" selected>parallel</option>
+              <option value="serial">serial</option>
+            </select>
+          </label>
+
+          <label id="threads-wrapper">Threads <input type="number" name="threads" value="4" min="1" max="64" /></label>
+
+          <label>
+            Schedule
+            <select name="schedule" id="schedule-select">
+              <option value="static">static</option>
+              <option value="dynamic" selected>dynamic</option>
+              <option value="guided">guided</option>
+            </select>
+          </label>
+
+          <label id="chunk-wrapper">Chunk size <input type="number" name="chunk_size" value="8" min="1" max="1024" /></label>
+        </form>
+
+        <div class="actions">
+          <button id="generate-btn">Generate Fractal</button>
+          <button id="compare-btn" class="secondary">Compare Serial vs Parallel</button>
+        </div>
+
+        <p id="status" class="status">Ready.</p>
+      </section>
+
+      <section class="cards two-up">
+        <article class="card">
+          <h2>Generated Image</h2>
+          <img id="fractal-image" alt="Generated Mandelbrot fractal" />
+        </article>
+        <article class="card">
+          <h2>Run Statistics</h2>
+          <pre id="stats">No run yet.</pre>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Serial vs Parallel Comparison</h2>
+        <pre id="compare-output">No comparison run yet.</pre>
+      </section>
+
+      <section class="cards two-up">
+        <article class="card">
+          <h2>Per-pixel workflow</h2>
+          <ol>
+            <li>Map pixel (x, y) to a complex number c.</li>
+            <li>Iterate z = z² + c until escape or max iterations.</li>
+            <li>Use iteration count to choose color.</li>
+          </ol>
+        </article>
+        <article class="card">
+          <h2>OpenMP snippet</h2>
+<pre><code>#pragma omp parallel for schedule(dynamic, 8)
+for (int y = 0; y &lt; height; y++) {
+  for (int x = 0; x &lt; width; x++) {
+    // compute one pixel independently
+  }
+}</code></pre>
+        </article>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

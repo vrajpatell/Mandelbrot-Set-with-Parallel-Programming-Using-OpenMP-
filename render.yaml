@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: mandelbrot-openmp-lab
+    runtime: python
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+      cmake -S . -B build
+      cmake --build build --config Release
+    startCommand: python web/app.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
